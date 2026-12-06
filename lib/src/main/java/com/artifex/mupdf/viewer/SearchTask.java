@@ -54,6 +54,17 @@ public abstract class SearchTask {
 		}
 	}
 
+	private int wrappingIncrement(int value, int step, int max, int min = 0){
+		value = value + step;
+		if (value > max){
+			return min;
+		}
+		if (value < min){
+			return max;
+		}
+		return value;
+	}
+
 	public void go(final String text, int direction, int displayPage, int searchPage) {
 		if (mCore == null)
 			return;
@@ -76,15 +87,16 @@ public abstract class SearchTask {
 			@Override
 			protected SearchTaskResult doInBackground(Void... params) {
 				int index = startIndex;
-
-				while (0 <= index && index < mCore.countPages() && !isCancelled()) {
+				int counter = 0;
+				while ((index != startPage || counter == 0) && !isCancelled()) {
 					publishProgress(index);
 					Quad searchHits[][] = mCore.searchPage(index, text);
 
 					if (searchHits != null && searchHits.length > 0)
 						return new SearchTaskResult(text, index, searchHits);
 
-					index += increment;
+					index = wrappingIncrement(index, increment, 0, mCore.countPages-1);
+					counter++;
 				}
 				return null;
 			}
