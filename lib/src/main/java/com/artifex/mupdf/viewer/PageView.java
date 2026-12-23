@@ -550,6 +550,7 @@ public class PageView extends ViewGroup {
 				mPatch.setImageBitmap(null);
 				mPatch.invalidate();
 				removeView(mPatch);
+				mPatch = null;
 			}
 	}
 
